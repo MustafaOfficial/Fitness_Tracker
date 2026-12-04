@@ -1,5 +1,5 @@
 # Configuration files
-config/config.php
+# config/config.php
 
 # Logs
 logs/*.log
