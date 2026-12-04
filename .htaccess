@@ -1,0 +1,58 @@
+# Enable URL Rewriting
+RewriteEngine On
+
+# Redirect to HTTPS in production (uncomment when SSL certificate is configured)
+# RewriteCond %{HTTPS} !=on
+# RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Prevent directory browsing
+Options -Indexes
+
+# Block direct access to internal directories
+RewriteRule ^(config|database|logs)/ - [F,L]
+
+# Block hidden files and directories (allow ACME challenge)
+RewriteRule "(^|/)\.(?!well-known/)" - [F,L]
+
+# Protect sensitive files (Apache 2.4 with Apache 2.2 fallback)
+<FilesMatch "^(config\.php|config\.sample\.php|\.env(\..*)?)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Prevent access to backup, database, log, script, and documentation files
+<FilesMatch "\.(bak|config|sql|fla|psd|ini|log|sh|inc|swp|dist|md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# PHP Security Settings (PHP 8+ and PHP 7 mod_php fallback)
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+</IfModule>
+
+# Custom error pages (prepend /p-tracker if deployed in a subdirectory)
+ErrorDocument 403 /error-pages/403.php
+ErrorDocument 404 /error-pages/404.php
+ErrorDocument 500 /error-pages/500.php
+
+# Relative fallback for 404 so missing paths work in subdirectories too
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ error-pages/404.php [L]
