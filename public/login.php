@@ -188,6 +188,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin: 0;
         }
         
+        .demo-login {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .demo-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: .5rem;
+            margin: .6rem 0;
+        }
+
+        .demo-buttons button {
+            display: grid;
+            width: 100%;
+            gap: .4rem;
+            padding: .75rem 0;
+            border: 1px solid #c7d2fe;
+            border-radius: 8px;
+            background: #eef2ff;
+            color: #4338ca;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: .875rem;
+            font-weight: 600;
+        }
+
+        .demo-buttons button:hover, .demo-buttons button:focus-visible {
+            background: #4338ca;
+            color: white;
+        }
+
+        .demo-login small { color: #4b5563; }
+
+        @media (max-width: 480px) {
+            .login-container, .login-box { padding: 1rem; }
+        }
+
         .login-footer {
             text-align: center;
             margin-top: 2rem;
@@ -243,6 +281,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 <?php endif; ?>
                 
+                <?php if (APP_ENV === 'demo'): ?>
+                    <section class="demo-login" aria-label="Demo login">
+                        <strong>Try a demo account</strong>
+                        <div class="demo-buttons">
+                            <form method="POST">
+                                <input type="hidden" name="email" value="admin@fitness.com">
+                                <input type="hidden" name="password" value="password123">
+                                <button type="submit">
+                                    <i class="fas fa-user-shield" aria-hidden="true"></i> Admin
+                                </button>
+                            </form>
+                            <form method="POST">
+                                <input type="hidden" name="email" value="trainer@fitness.com">
+                                <input type="hidden" name="password" value="password123">
+                                <button type="submit">
+                                    <i class="fas fa-dumbbell" aria-hidden="true"></i> Trainer
+                                </button>
+                            </form>
+                            <form method="POST">
+                                <input type="hidden" name="email" value="user@fitness.com">
+                                <input type="hidden" name="password" value="password123">
+                                <button type="submit">
+                                    <i class="fas fa-user" aria-hidden="true"></i> User
+                                </button>
+                            </form>
+                        </div>
+                        <small>Shared demo. Please use sample data only.</small>
+                    </section>
+                <?php endif; ?>
+
                 <form method="POST" action="" data-validate>
                     <div class="form-group">
                         <label class="form-label" for="email">

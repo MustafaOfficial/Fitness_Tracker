@@ -2,8 +2,15 @@
 # config/config.php
 
 # Logs
+# Ignore log files anywhere in the repo (including root-level debug.log) and rate-limit JSON files
+*.log
 logs/*.log
 logs/ratelimit/
+
+# Local-only markdown notes and plans
+# Keep personal portfolio write-ups and planning docs out of the GitHub backup
+Portfolio.md
+RESPONSIVE_PLAN.md
 
 # IDE files
 .vscode/

@@ -490,7 +490,7 @@ function renderRoutineCard($routine, $options = []) {
     ob_start();
     ?>
     <div class="card" style="display: flex; flex-direction: column;">
-        <div class="card-body" style="flex: 1; display: flex; flex-direction: column;">
+        <div class="card-body routine-preview" style="flex: 1; display: flex; flex-direction: column;"><!-- Scope compact phone spacing to routine summaries. -->
             <!-- Routine Header -->
             <div style="margin-bottom: 1rem;">
                 <h3 style="font-size: 1.25rem; margin: 0 0 0.5rem; color: var(--dark-color);">
@@ -541,7 +541,7 @@ function renderRoutineCard($routine, $options = []) {
             </div>
             
             <!-- Action Buttons -->
-            <div style="display: flex; gap: 0.5rem; margin-top: auto;">
+            <div class="routine-actions" style="display: flex; gap: 0.5rem; margin-top: auto;"><!-- Let both actions wrap together when enlarged. -->
                 <a href="<?php echo $detailPageUrl; ?>?id=<?php echo $routine['routine_id']; ?>" 
                    class="btn <?php echo $showFollowButton ? 'btn-outline' : 'btn-primary'; ?> btn-sm" 
                    style="flex: 1; text-align: center;">
@@ -588,10 +588,11 @@ function renderRoutinesPagination($currentPage, $totalPages, $filters, $baseUrl)
     
     ob_start();
     ?>
-    <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem;">
+    <!-- Scope compact paging controls to result lists while preserving desktop spacing. -->
+    <div class="result-pages" style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem;">
         <?php if ($currentPage > 1): ?>
             <a href="?page=<?php echo $currentPage - 1; ?>&category=<?php echo $category; ?>&difficulty=<?php echo $difficulty; ?>&search=<?php echo $search; ?>" 
-               class="btn btn-outline">
+                class="btn btn-outline" aria-label="Previous page"><?php /* Keep an accessible name when only the arrow fits. */ ?>
                 <i class="fas fa-chevron-left"></i> Previous
             </a>
         <?php endif; ?>
@@ -605,7 +606,7 @@ function renderRoutinesPagination($currentPage, $totalPages, $filters, $baseUrl)
         
         <?php if ($currentPage < $totalPages): ?>
             <a href="?page=<?php echo $currentPage + 1; ?>&category=<?php echo $category; ?>&difficulty=<?php echo $difficulty; ?>&search=<?php echo $search; ?>" 
-               class="btn btn-outline">
+                class="btn btn-outline" aria-label="Next page"><?php /* Name the forward action independently of the visible text. */ ?>
                 Next <i class="fas fa-chevron-right"></i>
             </a>
         <?php endif; ?>
@@ -682,6 +683,40 @@ function updateTrainerRating($db, $trainerId) {
     return $db->execute(
         "UPDATE trainers SET rating = ?, total_reviews = ? WHERE trainer_id = ?",
         [(float)$stats['avg_rating'], (int)$stats['total_reviews'], (int)$trainerId]
+    );
+}
+
+/**
+ * Ensure a trainer profile row exists for a user with the 'trainer' role.
+ */
+function ensureTrainerProfile($db, $userId) {
+    $userId = (int)$userId;
+    if ($userId <= 0) {
+        return false;
+    }
+
+    return (bool)$db->execute(
+        "INSERT IGNORE INTO trainers (user_id) VALUES (?)",
+        [$userId]
+    );
+}
+
+/**
+ * Synchronize workout_routines.followers_count from user_routines.
+ */
+function syncRoutineFollowersCount($db, $routineId) {
+    $routineId = (int)$routineId;
+    if ($routineId <= 0) {
+        return false;
+    }
+
+    return (bool)$db->execute(
+        "UPDATE workout_routines
+         SET followers_count = (
+             SELECT COUNT(*) FROM user_routines WHERE routine_id = ?
+         )
+         WHERE routine_id = ?",
+        [$routineId, $routineId]
     );
 }
 

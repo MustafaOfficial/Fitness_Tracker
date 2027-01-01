@@ -4,7 +4,7 @@
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-section">
+                <div class="footer-section footer-intro"> <!-- Let the brand and social icons span both columns on phones. -->
                     <h3>
                         <i class="fas fa-dumbbell"></i>
                         <?php echo APP_NAME; ?>
@@ -38,7 +38,7 @@
                     </ul>
                 </div>
                 
-                <div class="footer-section">
+                <div class="footer-section footer-contact"> <!-- Reserve a full phone row for the email and address. -->
                     <h4>Contact Info</h4>
                     <ul class="contact-info">
                         <li>

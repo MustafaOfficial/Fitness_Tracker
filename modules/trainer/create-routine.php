@@ -141,8 +141,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
+    <!-- flex-wrap-mobile: allows title and back button to stack neatly on phones -->
+    <div class="flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin: 0;">
             <i class="fas fa-<?php echo $editRoutine ? 'edit' : 'plus'; ?>"></i> 
             <?php echo $editRoutine ? 'Edit Routine' : 'Create New Routine'; ?>
@@ -173,7 +175,8 @@ include __DIR__ . '/../../includes/header.php';
                               placeholder="Describe the routine, its benefits, and what users can expect..." required><?php echo sanitize($editRoutine['description'] ?? ''); ?></textarea>
                 </div>
                 
-                <div class="form-row" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 1.5rem;">
+                <!-- grid-3: 3 columns on desktop, stacks to 1 column on phones -->
+                <div class="form-row grid-3" style="gap: 1.5rem; margin-bottom: 1.5rem;">
                     <div class="form-group">
                         <label class="form-label" for="difficulty_level">Difficulty Level *</label>
                         <select class="form-control" id="difficulty_level" name="difficulty_level" required>
@@ -205,7 +208,8 @@ include __DIR__ . '/../../includes/header.php';
                     </div>
                 </div>
                 
-                <div class="form-row" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 1.5rem;">
+                <!-- grid-2: 2 columns on desktop, stacks to 1 column on phones -->
+                <div class="form-row grid-2" style="gap: 1.5rem; margin-bottom: 1.5rem;">
                     <div class="form-group">
                         <label class="form-label" for="equipment_needed">Equipment Needed</label>
                         <input type="text" class="form-control" id="equipment_needed" name="equipment_needed" 
@@ -221,7 +225,8 @@ include __DIR__ . '/../../includes/header.php';
                     </div>
                 </div>
                 
-                <div class="form-row" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 1.5rem;">
+                <!-- grid-2: 2 columns on desktop, stacks to 1 column on phones -->
+                <div class="form-row grid-2" style="gap: 1.5rem; margin-bottom: 1.5rem;">
                     <div class="form-group">
                         <label class="form-label" for="calories_burned_estimate">Estimated Calories Burned</label>
                         <input type="number" class="form-control" id="calories_burned_estimate" name="calories_burned_estimate" 
@@ -249,7 +254,8 @@ include __DIR__ . '/../../includes/header.php';
                 
                 <!-- Exercises Section -->
                 <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #e5e7eb;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <!-- flex-wrap-mobile: keeps Exercises heading and Add Exercise button from colliding -->
+                    <div class="flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                         <h3 style="margin: 0; color: var(--dark-color);">
                             <i class="fas fa-dumbbell"></i> Exercises
                         </h3>
@@ -285,7 +291,8 @@ include __DIR__ . '/../../includes/header.php';
                                     <textarea class="form-control" name="exercises[<?php echo $index; ?>][description]" 
                                               rows="2" placeholder="Instructions on how to perform this exercise..."><?php echo htmlspecialchars($exercise['description'] ?? ''); ?></textarea>
                                 </div>
-                                <div class="form-row" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                                <!-- grid-4: 4 columns on desktop, 2 on tablet, 1 on small phone -->
+                <div class="form-row grid-4">
                                     <div class="form-group">
                                         <label class="form-label">Sets</label>
                                         <input type="number" class="form-control" name="exercises[<?php echo $index; ?>][sets]" 
@@ -326,7 +333,8 @@ include __DIR__ . '/../../includes/header.php';
                 </div>
                 
                 <!-- Form Actions -->
-                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb; display: flex; gap: 1rem;">
+                <!-- flex-wrap-mobile: allows Save and Cancel buttons to wrap cleanly on phones -->
+                <div class="flex-wrap-mobile" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb; display: flex; gap: 1rem;">
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save"></i> <?php echo $editRoutine ? 'Update Routine' : 'Create Routine'; ?>
                     </button>
@@ -346,7 +354,8 @@ const exercisesContainer = document.getElementById('exercises-container');
 function addExercise() {
     const exerciseHtml = `
         <div class="exercise-item" style="padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 1rem; background-color: #f9fafb;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <!-- flex-wrap-mobile: keeps exercise label and remove button neat on narrow screens -->
+            <div class="flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                 <h4 style="margin: 0; color: var(--dark-color);">
                     <i class="fas fa-grip-vertical" style="color: #9ca3af; margin-right: 0.5rem;"></i>
                     Exercise ${exerciseCount + 1}
@@ -366,7 +375,8 @@ function addExercise() {
                     <textarea class="form-control" name="exercises[${exerciseCount}][description]" 
                               rows="2" placeholder="Instructions on how to perform this exercise..."></textarea>
                 </div>
-                <div class="form-row" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                <!-- grid-4: 4 columns on desktop, 2 on tablet, 1 on small phone -->
+                <div class="form-row grid-4">
                     <div class="form-group">
                         <label class="form-label">Sets</label>
                         <input type="number" class="form-control" name="exercises[${exerciseCount}][sets]" 

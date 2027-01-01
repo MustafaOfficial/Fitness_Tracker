@@ -51,7 +51,8 @@ $recentActivities = $db->select("
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
     <!-- Page Header -->
     <div style="margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin-bottom: 0.5rem;">
@@ -61,7 +62,8 @@ include __DIR__ . '/../../includes/header.php';
     </div>
     
     <!-- Statistics Cards -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+    <!-- Scope the phone layout to the four totals so the wider dashboard panels keep their existing grid. -->
+    <div class="dashboard-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
         <!-- Total Users -->
         <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -135,7 +137,8 @@ include __DIR__ . '/../../includes/header.php';
         </div>
     </div>
     
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+    <!-- min(100%, 400px) prevents dashboard cards from overflowing narrow phones -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 2rem;">
         <!-- Recent Users -->
         <div class="card">
             <div class="card-header">
@@ -147,7 +150,8 @@ include __DIR__ . '/../../includes/header.php';
                 <?php if (empty($recentUsers)): ?>
                     <p style="color: #6b7280; text-align: center; padding: 2rem;">No users yet.</p>
                 <?php else: ?>
-                    <table class="table">
+                    <!-- table-cards: turns each row into a stacked card on phones (see responsive.css) -->
+                    <table class="table table-cards">
                         <thead>
                             <tr>
                                 <th>Name</th>
@@ -158,16 +162,16 @@ include __DIR__ . '/../../includes/header.php';
                         <tbody>
                             <?php foreach ($recentUsers as $user): ?>
                                 <tr>
-                                    <td>
+                                    <td data-label="Name" class="card-value-stack"><!-- Group the main value and its supporting text in card mode. -->
                                         <strong><?php echo sanitize($user['name']); ?></strong><br>
                                         <small style="color: #6b7280;"><?php echo sanitize($user['email']); ?></small>
                                     </td>
-                                    <td>
+                                    <td data-label="Role">
                                         <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; background-color: <?php echo $user['role'] === 'trainer' ? '#10b981' : '#667eea'; ?>; color: white;">
                                             <?php echo ucfirst($user['role']); ?>
                                         </span>
                                     </td>
-                                    <td style="color: #6b7280; font-size: 0.875rem;">
+                                    <td data-label="Joined" style="color: #6b7280; font-size: 0.875rem;">
                                         <?php echo date('M d, Y', strtotime($user['created_at'])); ?>
                                     </td>
                                 </tr>

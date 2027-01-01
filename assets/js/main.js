@@ -4,6 +4,21 @@
  */
 
 document.addEventListener('DOMContentLoaded', function() {
+    const tabletTables = document.querySelectorAll('table.table-cards'); // Retain the original table references even when temporarily showing columns.
+    if (tabletTables.length) { // Avoid registering layout listeners on pages without admin tables.
+        const tablet = window.matchMedia('(min-width: 769px) and (max-width: 1024px)'); // Preserve the phone cards and desktop defaults.
+        function fitAdminTables() { // Recheck real column widths because names, dates and action buttons vary by list.
+            tabletTables.forEach(table => { // Measure each table against its own content panel.
+                table.classList.toggle('table-cards', !tablet.matches); // Restore normal columns for measurement only on tablets.
+                if (tablet.matches && table.getBoundingClientRect().width > table.parentElement.getBoundingClientRect().width) { // Check fractional overflow before painting.
+                    table.classList.add('table-cards'); // Reuse labeled rows so no field or action is clipped.
+                } // Keep the compact table when its columns fit.
+            }); // Finish measuring the admin panels.
+        } // End tablet layout selection.
+        fitAdminTables(); // Choose the initial layout before the first interaction.
+        document.fonts.ready.then(fitAdminTables); // Recheck when icon fonts reach their final widths.
+        window.addEventListener('resize', fitAdminTables); // Restore the correct layout on rotation and breakpoint changes.
+    } // Leave other tables untouched.
     
     // Mobile Menu Toggle
     const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
@@ -12,6 +27,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (mobileMenuToggle && navMenu) {
         mobileMenuToggle.addEventListener('click', function() {
             navMenu.classList.toggle('active');
+            this.setAttribute('aria-expanded', navMenu.classList.contains('active')); // Announce the panel state after touch or keyboard activation.
             
             // Change icon
             const icon = this.querySelector('i');
@@ -34,14 +50,43 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             e.stopPropagation();
             userDropdown.classList.toggle('active');
+            if (mobile.matches) this.setAttribute('aria-expanded', userDropdown.classList.contains('active')); // Track the tap-controlled account panel only.
         });
     }
     
+    const mobile = window.matchMedia('(max-width: 1024px)'); // Match the navigation breakpoint to avoid changing desktop interactions.
+    function resetPanels() { // Clear stale disclosure states on rotation or window resize.
+        if (navMenu?.classList.contains('active')) mobileMenuToggle.click(); // Reuse the toggle so its icon and state stay synchronized.
+        userDropdown?.classList.remove('active'); // Close the nested panel when the navigation mode changes.
+        if (mobile.matches) userMenuToggle?.setAttribute('aria-expanded', 'false'); // Start the touch panel collapsed.
+        else userMenuToggle?.removeAttribute('aria-expanded'); // Desktop hover can expose the panel independently of clicks.
+    } // End breakpoint reset.
+    resetPanels(); // Initialize account state on first load.
+    mobile.addEventListener('change', resetPanels); // Restore native desktop behavior when leaving the mobile layout.
+    navMenu?.addEventListener('keydown', function(e) { // Handle keys inside the collapsible links only.
+        if (!mobile.matches) return; // Preserve desktop keyboard behavior.
+        if (e.key === ' ' && e.target === userMenuToggle) { // Space complements the link's native Enter action.
+            e.preventDefault(); // Avoid scrolling the page while opening the account panel.
+            userMenuToggle.click(); // Share the normal toggle and accessibility updates.
+        } // End Space handling.
+    }); // End navigation key handling.
+    document.addEventListener('keydown', function(e) { // Allow dismissal from the button or any open panel.
+        if (e.key !== 'Escape' || !mobile.matches || !navMenu?.classList.contains('active')) return; // Leave unrelated shortcuts alone.
+        if (userDropdown?.classList.contains('active')) { // Dismiss the innermost open layer first.
+            userMenuToggle.click(); // Collapse account links before returning focus.
+            userMenuToggle.focus(); // Keep keyboard navigation inside the main panel.
+        } else { // Close the main panel when the account panel is already hidden.
+            mobileMenuToggle.click(); // Reset the icon and expanded state together.
+            mobileMenuToggle.focus(); // Return focus to a visible control.
+        } // End focus restoration.
+    }); // End mobile Escape handling.
+
     // Close menus when clicking outside
     document.addEventListener('click', function(e) {
         // Close mobile nav menu
         if (navMenu && !e.target.closest('.navbar')) {
             navMenu.classList.remove('active');
+            mobileMenuToggle?.setAttribute('aria-expanded', 'false'); // Reflect outside dismissal for screen readers.
             const icon = mobileMenuToggle?.querySelector('i');
             if (icon) {
                 icon.classList.remove('fa-times');
@@ -52,6 +97,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Close user dropdown when clicking outside of it
         if (userDropdown && !e.target.closest('.user-dropdown')) {
             userDropdown.classList.remove('active');
+            if (mobile.matches) userMenuToggle.setAttribute('aria-expanded', 'false'); // Keep the nested state consistent on outside taps.
         }
     });
     

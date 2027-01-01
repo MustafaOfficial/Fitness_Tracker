@@ -52,9 +52,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply'])) {
     
     // Verify feedback belongs to this trainer
     $feedback = $db->selectOne("
-        SELECT feedback_id, routine_id 
-        FROM user_feedback 
-        WHERE feedback_id = ? AND trainer_id = ?
+        SELECT uf.feedback_id, uf.routine_id, uf.user_id, wr.title AS routine_title
+        FROM user_feedback uf
+        INNER JOIN workout_routines wr ON uf.routine_id = wr.routine_id
+        WHERE uf.feedback_id = ? AND uf.trainer_id = ?
     ", [$feedbackId, $trainerId]);
     
     if ($feedback) {
@@ -66,10 +67,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply'])) {
                 // Insert trainer response
                 $query = "INSERT INTO trainer_responses (feedback_id, trainer_id, response_text, suggestions, created_at) 
                          VALUES (?, ?, ?, ?, NOW())";
-                $db->execute($query, [$feedbackId, $trainerId, $responseText, $suggestions]);
+                if (!$db->execute($query, [$feedbackId, $trainerId, $responseText, $suggestions])) {
+                    throw new Exception('Failed to save trainer response.');
+                }
                 
                 // Update feedback status to 'replied'
-                $db->execute("UPDATE user_feedback SET status = 'replied' WHERE feedback_id = ?", [$feedbackId]);
+                if (!$db->execute("UPDATE user_feedback SET status = 'replied' WHERE feedback_id = ?", [$feedbackId])) {
+                    throw new Exception('Failed to update feedback status.');
+                }
+                
+                // Notify user of the trainer reply
+                $notificationMessage = 'You received a response for your feedback on "' . $feedback['routine_title'] . '"';
+                if (!$db->execute(
+                    "INSERT INTO notifications (user_id, type, title, message, related_id) VALUES (?, 'feedback_reply', 'Trainer Response Received', ?, ?)",
+                    [(int)$feedback['user_id'], $notificationMessage, $feedbackId]
+                )) {
+                    throw new Exception('Failed to create notification.');
+                }
                 
                 $db->commit();
                 logActivity($userId, 'reply_to_feedback', "Replied to feedback #$feedbackId");
@@ -135,8 +149,10 @@ $stats = [
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
+    <!-- flex-wrap-mobile: allows title and back button to wrap cleanly on phones -->
+    <div class="flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin: 0;">
             <i class="fas fa-comments"></i> Feedback Management
         </h1>
@@ -213,8 +229,9 @@ include __DIR__ . '/../../includes/header.php';
         </div>
     <?php else: ?>
         <?php foreach ($feedbackList as $feedback): ?>
-            <div class="card" style="margin-bottom: 1.5rem;">
-                <div class="card-header" style="display: flex; justify-content: space-between; align-items: start;">
+            <div class="card trainer-feedback" style="margin-bottom: 1.5rem;"><!-- Constrain long comments and replies to the feedback panel. -->
+                <!-- flex-wrap-mobile: allows rating/status badges to wrap below the title on narrow phones -->
+                <div class="card-header flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: start;">
                     <div style="flex: 1;">
                         <h3 class="card-title" style="font-size: 1.25rem; margin-bottom: 0.5rem;">
                             <?php echo sanitize($feedback['routine_title']); ?>
@@ -305,7 +322,7 @@ include __DIR__ . '/../../includes/header.php';
                                               placeholder="Any suggestions for routine modifications..."></textarea>
                                 </div>
                                 
-                                <div style="display: flex; gap: 0.5rem;">
+                                <div class="flex-wrap-mobile" style="display: flex; gap: 0.5rem;"><!-- Let reply actions move to separate lines on small phones. -->
                                     <button type="submit" name="reply" class="btn btn-primary btn-sm">
                                         <i class="fas fa-paper-plane"></i> Send Reply
                                     </button>
@@ -319,7 +336,7 @@ include __DIR__ . '/../../includes/header.php';
                             </form>
                         </div>
                     <?php else: ?>
-                        <div style="display: flex; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
+                        <div class="flex-wrap-mobile" style="display: flex; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;"><!-- Separate review actions from the reply status when space runs out. -->
                             <span style="padding: 0.5rem 1rem; background-color: #dcfce7; color: #15803d; border-radius: 4px; font-size: 0.875rem;">
                                 <i class="fas fa-check-circle"></i> Replied
                             </span>

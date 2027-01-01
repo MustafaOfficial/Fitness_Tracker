@@ -8,7 +8,8 @@ $pageTitle = 'FAQ - ' . APP_NAME;
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0; max-width: 900px;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem; max-width: 900px;">
     <div style="margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin-bottom: 0.5rem;">
             <i class="fas fa-question-circle"></i> Frequently Asked Questions

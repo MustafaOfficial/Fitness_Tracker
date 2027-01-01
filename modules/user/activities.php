@@ -177,7 +177,8 @@ $todayWater = $db->selectOne("
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
     <!-- Page Header -->
     <div style="margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin-bottom: 0.5rem;">
@@ -187,7 +188,8 @@ include __DIR__ . '/../../includes/header.php';
     </div>
     
     <!-- Tabs Navigation -->
-    <div style="display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 2px solid #e5e7eb;">
+    <!-- Limit equal-width mobile controls to the activity switcher while preserving the desktop row. -->
+    <div class="activity-tabs" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 2px solid #e5e7eb;">
         <a href="?tab=workout" 
            style="padding: 1rem 1.5rem; text-decoration: none; color: <?php echo $activeTab === 'workout' ? 'var(--primary-color)' : '#6b7280'; ?>; 
                   border-bottom: 2px solid <?php echo $activeTab === 'workout' ? 'var(--primary-color)' : 'transparent'; ?>; 
@@ -208,7 +210,8 @@ include __DIR__ . '/../../includes/header.php';
         </a>
     </div>
     
-    <div style="display: grid; grid-template-columns: 1fr 400px; gap: 2rem;">
+    <!-- layout-sidebar: main form + 400px sidebar on desktop, stacks at <=1024px -->
+    <div class="layout-sidebar">
         <!-- Main Form Area -->
         <div>
             <!-- Workout Tab -->
@@ -247,7 +250,8 @@ include __DIR__ . '/../../includes/header.php';
                                 </select>
                             </div>
                             
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <!-- grid-2: side-by-side on desktop, stacks to 1 column on phones -->
+                            <div class="grid-2">
                                 <div class="form-group">
                                     <label for="duration_minutes">Duration (minutes) <span class="required">*</span></label>
                                     <input type="number" id="duration_minutes" name="duration_minutes" 
@@ -327,7 +331,8 @@ include __DIR__ . '/../../includes/header.php';
                                        min="0" class="form-control">
                             </div>
                             
-                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                            <!-- grid-3: 3 columns on desktop, stacks to 1 column on phones -->
+                            <div class="grid-3">
                                 <div class="form-group">
                                     <label for="protein_grams">Protein (g)</label>
                                     <input type="number" id="protein_grams" name="protein_grams" 

@@ -10,7 +10,8 @@ $pageTitle = 'About - ' . APP_NAME;
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
     <!-- Hero Section -->
     <div style="text-align: center; margin-bottom: 4rem;">
         <h1 style="font-size: 3rem; color: var(--dark-color); margin-bottom: 1rem;">
@@ -46,7 +47,8 @@ include __DIR__ . '/../includes/header.php';
             <i class="fas fa-star"></i> Key Features
         </h2>
         
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        <!-- min(100%, 300px) prevents overflow on narrow viewports -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.5rem;">
             <!-- Feature 1 -->
             <div class="card">
                 <div class="card-body">

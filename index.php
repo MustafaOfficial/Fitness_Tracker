@@ -100,7 +100,7 @@ $pageTitle = 'Home - ' . APP_NAME;
 </section>
 
 <!-- How It Works Section -->
-<section style="background-color: white; padding: 1.5rem 0;">
+<section class="home-guide" style="background-color: white; padding: 1.5rem 0;"><!-- Scope compact mobile spacing to How It Works. -->
     <div class="container">
         <h2 class="text-center" style="font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--dark-color); font-weight: 700;">
             How It Works
@@ -109,7 +109,7 @@ $pageTitle = 'Home - ' . APP_NAME;
             Get started in just four simple steps
         </p>
         
-        <div style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+        <div class="home-steps" style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;"><!-- Keep four steps balanced as two pairs on narrow screens. -->
             <div style="text-align: center;">
                 <div style="width: 50px; height: 50px; background-color: var(--primary-color); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: bold; margin: 0 auto 0.5rem; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);">1</div>
                 <h3 style="font-size: 0.9rem; margin-bottom: 0.25rem; font-weight: 600; color: var(--dark-color);">Sign Up</h3>
@@ -139,7 +139,7 @@ $pageTitle = 'Home - ' . APP_NAME;
 
 <!-- CTA Section -->
 <?php if (!isLoggedIn()): ?>
-<section style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 1.5rem 0; text-align: center;">
+<section class="home-signup" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 1.5rem 0; text-align: center;"><!-- Target the guest invitation independently of the signed-in dashboard link. -->
     <div class="container" style="display: flex; align-items: center; justify-content: center; gap: 2rem; flex-wrap: wrap;">
         <div>
             <h2 style="font-size: 1.25rem; margin-bottom: 0.25rem; font-weight: 700;">Ready to Transform Your Fitness?</h2>

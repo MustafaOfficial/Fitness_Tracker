@@ -31,7 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="container" style="padding: 3rem 0; max-width: 600px;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 3rem; padding-bottom: 3rem; max-width: 600px;">
     <div class="card">
         <div class="card-header">
             <h1 class="card-title" style="margin: 0; font-size: 1.5rem;">

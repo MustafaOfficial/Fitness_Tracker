@@ -175,7 +175,8 @@ if ($userRole === 'trainer') {
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
     <!-- Page Header -->
     <div style="margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin-bottom: 0.5rem;">
@@ -184,7 +185,8 @@ include __DIR__ . '/../../includes/header.php';
         <p style="color: #6b7280;">Manage your profile information</p>
     </div>
     
-    <div style="display: grid; grid-template-columns: 1fr 400px; gap: 2rem;">
+    <!-- layout-sidebar: main form + 400px sidebar on desktop, stacks at <=1024px -->
+    <div class="layout-sidebar">
         <!-- Main Content -->
         <div>
             <!-- Profile Information -->
@@ -198,7 +200,8 @@ include __DIR__ . '/../../includes/header.php';
                     <form method="POST" action="">
                         <input type="hidden" name="action" value="update_profile">
                         
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <!-- grid-2: side-by-side on desktop, stacks to 1 column on phones -->
+                        <div class="grid-2">
                             <div class="form-group">
                                 <label for="first_name">First Name <span class="required">*</span></label>
                                 <input type="text" id="first_name" name="first_name" 
@@ -230,7 +233,8 @@ include __DIR__ . '/../../includes/header.php';
                                        class="form-control" placeholder="e.g., +1234567890">
                             </div>
                             
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <!-- grid-2: side-by-side on desktop, stacks to 1 column on phones -->
+                            <div class="grid-2">
                                 <div class="form-group">
                                     <label for="date_of_birth">Date of Birth</label>
                                     <input type="date" id="date_of_birth" name="date_of_birth" 
@@ -249,7 +253,8 @@ include __DIR__ . '/../../includes/header.php';
                                 </div>
                             </div>
                             
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <!-- grid-2: side-by-side on desktop, stacks to 1 column on phones -->
+                            <div class="grid-2">
                                 <div class="form-group">
                                     <label for="height">Height (cm)</label>
                                     <input type="number" id="height" name="height" 
@@ -265,7 +270,8 @@ include __DIR__ . '/../../includes/header.php';
                                 </div>
                             </div>
                             
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <!-- grid-2: side-by-side on desktop, stacks to 1 column on phones -->
+                            <div class="grid-2">
                                 <div class="form-group">
                                     <label for="fitness_goal">Fitness Goal</label>
                                     <select id="fitness_goal" name="fitness_goal" class="form-control">
@@ -289,7 +295,8 @@ include __DIR__ . '/../../includes/header.php';
 
                         <?php if ($userRole === 'trainer'): ?>
                             <!-- Trainer Specific Basic Info -->
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <!-- grid-2: side-by-side on desktop, stacks to 1 column on phones -->
+                            <div class="grid-2">
                                 <div class="form-group">
                                     <label for="specialization">Specialization</label>
                                     <input type="text" id="specialization" name="specialization" 
