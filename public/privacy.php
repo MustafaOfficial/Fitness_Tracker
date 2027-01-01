@@ -8,7 +8,8 @@ $pageTitle = 'Privacy Policy - ' . APP_NAME;
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0; max-width: 900px;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem; max-width: 900px;">
     <div class="card">
         <div class="card-header">
             <h1 class="card-title" style="margin: 0; font-size: 1.75rem;">

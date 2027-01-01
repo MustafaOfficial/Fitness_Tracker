@@ -71,6 +71,7 @@ if (isset($_GET['action'])) {
             $query = "INSERT INTO user_routines (user_id, routine_id, is_active, started_at) 
                      VALUES (?, ?, TRUE, NOW())";
             if ($db->execute($query, [$userId, $routineId])) {
+                syncRoutineFollowersCount($db, $routineId);
                 logActivity($userId, 'follow_routine', "Started following routine: {$routine['title']}");
                 setFlashMessage('success', 'You are now following this routine!');
                 redirect(APP_URL . '/modules/user/routine-details.php?id=' . $routineId);
@@ -85,6 +86,7 @@ if (isset($_GET['action'])) {
             // Then delete the record
             $query = "DELETE FROM user_routines WHERE user_id = ? AND routine_id = ?";
             if ($db->execute($query, [$userId, $routineId])) {
+                syncRoutineFollowersCount($db, $routineId);
                 logActivity($userId, 'unfollow_routine', "Stopped following routine: {$routine['title']}");
                 setFlashMessage('success', 'You have unfollowed this routine.');
                 redirect(APP_URL . '/modules/user/routine-details.php?id=' . $routineId);
@@ -184,7 +186,8 @@ $pageTitle = sanitize($routine['title']) . ' - ' . APP_NAME;
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
     <!-- Back Button -->
     <div style="margin-bottom: 1rem;">
         <a href="<?php echo APP_URL; ?>/modules/user/routines.php" class="btn btn-outline btn-sm">
@@ -192,13 +195,15 @@ include __DIR__ . '/../../includes/header.php';
         </a>
     </div>
     
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+    <!-- layout-main-aside: 2/3 main + 1/3 sidebar on desktop, stacks on phones -->
+    <div class="layout-main-aside">
         <!-- Main Content -->
         <div>
             <!-- Routine Header -->
             <div class="card" style="margin-bottom: 2rem;">
-                <div class="card-body">
-                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                <div class="card-body routine-overview"><!-- Compact only the introductory panel on phones. -->
+                    <!-- flex-wrap-mobile: keeps title and follow button from colliding on narrow phones -->
+                    <div class="flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
                         <div style="flex: 1;">
                             <h1 style="font-size: 2rem; color: var(--dark-color); margin: 0 0 0.5rem;">
                                 <?php echo sanitize($routine['title']); ?>
@@ -249,7 +254,7 @@ include __DIR__ . '/../../includes/header.php';
                     </div>
                     
                     <!-- Description -->
-                    <div style="margin-bottom: 1rem;">
+                    <div class="routine-description" style="margin-bottom: 1rem;"><!-- Distinguish description whitespace from exercise instructions. -->
                         <h3 style="font-size: 1.125rem; margin-bottom: 0.5rem;">Description</h3>
                         <p style="color: #4b5563; line-height: 1.6; white-space: pre-wrap;">
                             <?php echo sanitize($routine['description']); ?>
@@ -258,7 +263,8 @@ include __DIR__ . '/../../includes/header.php';
                     
                     <!-- Equipment & Target Muscles -->
                     <?php if ($routine['equipment_needed'] || $routine['target_muscle_groups']): ?>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                        <!-- grid-2: side-by-side on desktop, stacks to 1 column on phones -->
+                        <div class="grid-2" style="margin-top: 1rem;">
                             <?php if ($routine['equipment_needed']): ?>
                                 <div>
                                     <h4 style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.5rem; text-transform: uppercase;">
@@ -344,20 +350,7 @@ include __DIR__ . '/../../includes/header.php';
                         
                         <div class="form-group">
                             <label>Rating <span class="required">*</span></label>
-                            <div style="display: flex; gap: 0.5rem; font-size: 1.5rem; margin-top: 0.5rem;">
-                                <?php for ($i = 1; $i <= 5; $i++): ?>
-                                    <label style="cursor: pointer;">
-                                        <input type="radio" name="rating" value="<?php echo $i; ?>" 
-                                               <?php echo ($userFeedback && $userFeedback['rating'] == $i) ? 'checked' : ''; ?> 
-                                               required style="display: none;">
-                                        <i class="fas fa-star" 
-                                           style="color: <?php echo ($userFeedback && $userFeedback['rating'] >= $i) ? '#fbbf24' : '#d1d5db'; ?>;"
-                                           onmouseover="this.style.color='#fbbf24'; highlightStars(<?php echo $i; ?>);"
-                                           onmouseout="resetStars();"
-                                           onclick="document.querySelector('input[value=\'<?php echo $i; ?>\']').checked = true; resetStars();"></i>
-                                    </label>
-                                <?php endfor; ?>
-                            </div>
+                            <?php include __DIR__ . '/../../includes/routine-rating.php'; ?>
                         </div>
                         
                         <div class="form-group">
@@ -537,31 +530,6 @@ include __DIR__ . '/../../includes/header.php';
         </div>
     </div>
 </div>
-
-<script>
-function highlightStars(rating) {
-    const stars = document.querySelectorAll('.fa-star');
-    stars.forEach((star, index) => {
-        if (index < rating) {
-            star.style.color = '#fbbf24';
-        } else {
-            star.style.color = '#d1d5db';
-        }
-    });
-}
-
-function resetStars() {
-    const checked = document.querySelector('input[name="rating"]:checked');
-    if (checked) {
-        highlightStars(parseInt(checked.value));
-    } else {
-        const stars = document.querySelectorAll('.fa-star');
-        stars.forEach(star => {
-            star.style.color = '#d1d5db';
-        });
-    }
-}
-</script>
 
 <?php include __DIR__ . '/../../includes/footer.php'; ?>
 

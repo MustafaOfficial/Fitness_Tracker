@@ -78,7 +78,8 @@ $myRoutines = $db->select("
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
     <!-- Page Header -->
     <div style="margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin-bottom: 0.5rem;">
@@ -88,7 +89,8 @@ include __DIR__ . '/../../includes/header.php';
     </div>
     
     <!-- Statistics Cards -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+    <!-- Scope the phone layout to the four totals so the wider dashboard panels keep their existing grid. -->
+    <div class="dashboard-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
         <!-- My Routines -->
         <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -147,7 +149,8 @@ include __DIR__ . '/../../includes/header.php';
     </div>
     
     <!-- Main Content Grid -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+    <!-- min(100%, 400px) prevents dashboard cards from overflowing narrow phones -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 2rem; margin-bottom: 2rem;">
         <!-- Recent Feedback -->
         <div class="card">
             <div class="card-header">

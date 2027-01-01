@@ -41,12 +41,14 @@ $allFeedback = $db->select("
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
+    <!-- flex-wrap-mobile: allows title and header buttons to wrap cleanly on phones -->
+    <div class="flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin: 0;">
             <i class="fas fa-file-alt"></i> View Logs & Feedback
         </h1>
-        <div style="display: flex; gap: 1rem;">
+        <div class="flex-wrap-mobile" style="display: flex; gap: 1rem;">
             <a href="<?php echo APP_URL; ?>/modules/admin/reports.php" class="btn btn-outline">
                 <i class="fas fa-chart-bar"></i> System Reports
             </a>
@@ -57,7 +59,8 @@ include __DIR__ . '/../../includes/header.php';
     </div>
     
     <!-- Tab Navigation -->
-    <div style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid #e5e7eb;">
+    <!-- Allow tabs to wrap cleanly on very narrow phones -->
+    <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid #e5e7eb;">
         <a href="?view=logs" 
            style="padding: 1rem 1.5rem; text-decoration: none; color: <?php echo $filter === 'logs' ? 'var(--primary-color)' : '#6b7280'; ?>; 
                   border-bottom: 3px solid <?php echo $filter === 'logs' ? 'var(--primary-color)' : 'transparent'; ?>; 
@@ -82,7 +85,8 @@ include __DIR__ . '/../../includes/header.php';
                 <?php if (empty($activityLogs)): ?>
                     <p style="text-align: center; color: #6b7280; padding: 2rem;">No activity logs found.</p>
                 <?php else: ?>
-                    <table class="table">
+                    <!-- table-cards: turns each row into a stacked card on phones (see responsive.css) -->
+                    <table class="table table-cards">
                         <thead>
                             <tr>
                                 <th>User</th>
@@ -96,10 +100,10 @@ include __DIR__ . '/../../includes/header.php';
                         <tbody>
                             <?php foreach ($activityLogs as $log): ?>
                                 <tr>
-                                    <td>
+                                    <td data-label="User">
                                         <strong><?php echo sanitize($log['user_name'] ?? 'System'); ?></strong>
                                     </td>
-                                    <td>
+                                    <td data-label="Role">
                                         <?php if ($log['role']): ?>
                                             <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; 
                                                          background-color: <?php 
@@ -115,12 +119,12 @@ include __DIR__ . '/../../includes/header.php';
                                             <span style="color: #9ca3af;">-</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Action">
                                         <code style="background-color: #f3f4f6; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.875rem;">
                                             <?php echo sanitize($log['action']); ?>
                                         </code>
                                     </td>
-                                    <td>
+                                    <td data-label="Details">
                                         <?php if ($log['details']): ?>
                                             <span style="color: #6b7280; font-size: 0.875rem;">
                                                 <?php echo sanitize($log['details']); ?>
@@ -129,10 +133,11 @@ include __DIR__ . '/../../includes/header.php';
                                             <span style="color: #9ca3af;">-</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td style="font-family: monospace; font-size: 0.875rem;">
+                                    <td data-label="IP Address" style="font-family: monospace; font-size: 0.875rem;">
                                         <?php echo sanitize($log['ip_address'] ?? '-'); ?>
                                     </td>
-                                    <td style="white-space: nowrap; font-size: 0.875rem;">
+                                    <!-- Removed white-space: nowrap so long timestamps wrap cleanly inside mobile cards -->
+                                    <td data-label="Date & Time" style="font-size: 0.875rem;">
                                         <?php echo date('M d, Y H:i:s', strtotime($log['created_at'])); ?>
                                     </td>
                                 </tr>
@@ -155,7 +160,8 @@ include __DIR__ . '/../../includes/header.php';
                 <?php else: ?>
                     <?php foreach ($allFeedback as $feedback): ?>
                         <div style="padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 1.5rem;">
-                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <!-- flex-wrap-mobile: allows star rating to wrap under title on narrow phones -->
+                            <div class="flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
                                 <div>
                                     <h4 style="margin: 0 0 0.5rem; font-size: 1.125rem; color: var(--dark-color);">
                                         <?php echo sanitize($feedback['routine_title']); ?>

@@ -12,8 +12,12 @@ $pageTitle = 'Manage Fitness Tips - ' . APP_NAME;
 $db = Database::getInstance();
 
 // Handle delete action
-if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])) {
-    $tipId = (int)$_GET['id'];
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST'
+    && ($_POST['action'] ?? '') === 'delete'
+    && isset($_POST['id'])
+) {
+    $tipId = (int)$_POST['id'];
     
     if ($db->execute("DELETE FROM fitness_tips WHERE tip_id = ?", [$tipId])) {
         setFlashMessage('success', 'Fitness tip deleted successfully.');
@@ -92,8 +96,10 @@ $tips = $db->select("
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
+    <!-- flex-wrap-mobile: allows title and back button to wrap cleanly on phones -->
+    <div class="flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin: 0;">
             <i class="fas fa-lightbulb"></i> Manage Fitness Tips
         </h1>
@@ -127,7 +133,8 @@ include __DIR__ . '/../../includes/header.php';
                               placeholder="Enter tip content..." required><?php echo sanitize($editTip['content'] ?? ''); ?></textarea>
                 </div>
                 
-                <div class="form-row" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 1.5rem;">
+                <!-- grid-3: 3 columns on desktop, stacks to 1 column on phones -->
+                <div class="form-row grid-3" style="gap: 1.5rem; margin-bottom: 1.5rem;">
                     <div class="form-group">
                         <label class="form-label" for="category">Category *</label>
                         <select class="form-control" id="category" name="category" required>
@@ -159,7 +166,8 @@ include __DIR__ . '/../../includes/header.php';
                     </div>
                 </div>
                 
-                <div style="display: flex; gap: 1rem;">
+                <!-- flex-wrap-mobile: allows Save and Cancel buttons to wrap cleanly on phones -->
+                <div class="flex-wrap-mobile" style="display: flex; gap: 1rem;">
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save"></i> <?php echo $editTip ? 'Update Tip' : 'Add Tip'; ?>
                     </button>
@@ -182,7 +190,8 @@ include __DIR__ . '/../../includes/header.php';
             <?php if (empty($tips)): ?>
                 <p style="text-align: center; color: #6b7280; padding: 2rem;">No fitness tips found.</p>
             <?php else: ?>
-                <table class="table">
+                <!-- table-cards: turns each row into a stacked card on phones (see responsive.css) -->
+                <table class="table table-cards">
                     <thead>
                         <tr>
                             <th>Title</th>
@@ -198,22 +207,22 @@ include __DIR__ . '/../../includes/header.php';
                     <tbody>
                         <?php foreach ($tips as $tip): ?>
                             <tr>
-                                <td>
+                                <td data-label="Title" class="card-value-stack"><!-- Group the main value and its supporting text in card mode. -->
                                     <strong><?php echo sanitize($tip['title']); ?></strong>
                                     <br>
                                     <small style="color: #6b7280;">
                                         <?php echo substr(sanitize($tip['content']), 0, 60); ?>...
                                     </small>
                                 </td>
-                                <td>
+                                <td data-label="Category">
                                     <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem;
                                                  background-color: #e0e7ff; color: #4338ca;">
                                         <?php echo ucfirst(str_replace('_', ' ', $tip['category'])); ?>
                                     </span>
                                 </td>
-                                <td><?php echo sanitize($tip['author_name'] ?? 'Unknown'); ?></td>
-                                <td><?php echo $tip['views']; ?></td>
-                                <td>
+                                <td data-label="Author"><?php echo sanitize($tip['author_name'] ?? 'Unknown'); ?></td>
+                                <td data-label="Views"><?php echo $tip['views']; ?></td>
+                                <td data-label="Status">
                                     <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem;
                                                  background-color: <?php 
                                                     echo $tip['status'] === 'published' ? '#dcfce7' : 
@@ -226,24 +235,29 @@ include __DIR__ . '/../../includes/header.php';
                                         <?php echo ucfirst($tip['status']); ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="Featured">
                                     <?php if ($tip['is_featured']): ?>
                                         <i class="fas fa-star" style="color: #f59e0b;"></i>
                                     <?php else: ?>
                                         <span style="color: #9ca3af;">-</span>
                                     <?php endif; ?>
                                 </td>
-                                <td><?php echo date('M d, Y', strtotime($tip['created_at'])); ?></td>
-                                <td>
-                                    <a href="?action=edit&id=<?php echo $tip['tip_id']; ?>" class="btn btn-sm" 
+                                <td data-label="Created"><?php echo date('M d, Y', strtotime($tip['created_at'])); ?></td>
+                                <td data-label="Actions">
+                                    <!-- Name this icon-only action for assistive technology. -->
+                                    <a aria-label="Edit tip" href="?action=edit&id=<?php echo $tip['tip_id']; ?>" class="btn btn-sm" 
                                        style="background-color: #f59e0b; color: white; padding: 0.375rem 0.75rem;">
                                         <i class="fas fa-edit"></i>
                                     </a>
-                                    <a href="?action=delete&id=<?php echo $tip['tip_id']; ?>" class="btn btn-sm btn-danger" 
-                                       style="padding: 0.375rem 0.75rem;"
-                                       onclick="return confirm('Are you sure you want to delete this tip?');">
-                                        <i class="fas fa-trash"></i>
-                                    </a>
+                                    <form method="POST" style="display: inline;"
+                                        onsubmit="return confirm('Are you sure you want to delete this tip?');">
+                                        <input type="hidden" name="id" value="<?= (int)$tip['tip_id'] ?>">
+                                        <button type="submit" name="action" value="delete"
+                                            class="btn btn-sm btn-danger" style="padding: 0.375rem 0.75rem;"
+                                            aria-label="Delete tip">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

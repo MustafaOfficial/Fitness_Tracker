@@ -21,8 +21,12 @@ $trainerInfo = $db->selectOne("
 $trainerId = $trainerInfo['trainer_id'];
 
 // Handle delete action
-if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])) {
-    $routineId = (int)$_GET['id'];
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST'
+    && ($_POST['action'] ?? '') === 'delete'
+    && isset($_POST['id'])
+) {
+    $routineId = (int)$_POST['id'];
     
     // Verify routine belongs to this trainer
     $routine = $db->selectOne("
@@ -59,12 +63,14 @@ $routines = $db->select("
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
+    <!-- flex-wrap-mobile: allows title and header buttons to wrap cleanly on phones -->
+    <div class="flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin: 0;">
             <i class="fas fa-list-check"></i> My Routines
         </h1>
-        <div style="display: flex; gap: 1rem;">
+        <div class="flex-wrap-mobile" style="display: flex; gap: 1rem;">
             <a href="<?php echo APP_URL; ?>/modules/trainer/create-routine.php" class="btn btn-primary">
                 <i class="fas fa-plus"></i> Create New Routine
             </a>
@@ -84,9 +90,10 @@ include __DIR__ . '/../../includes/header.php';
             </a>
         </div>
     <?php else: ?>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+        <!-- min(100%, 350px) prevents routine cards from overflowing narrow phones -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 1.5rem;">
             <?php foreach ($routines as $routine): ?>
-                <div class="card" style="display: flex; flex-direction: column;">
+                <div class="card trainer-routine" style="display: flex; flex-direction: column;"><!-- Isolate compact trainer styling from public workout cards. -->
                     <div class="card-header" style="flex: 1;">
                         <h3 class="card-title" style="font-size: 1.25rem; margin-bottom: 0.5rem;">
                             <?php echo sanitize($routine['title']); ?>
@@ -109,7 +116,8 @@ include __DIR__ . '/../../includes/header.php';
                             </span>
                         </div>
                         
-                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1rem; padding: 1rem; background-color: #f9fafb; border-radius: 8px;">
+                        <!-- Keep this statistics grid paired on phones without changing two-column form layouts. -->
+                        <div class="grid-2" style="margin-bottom: 1rem; padding: 1rem; background-color: #f9fafb; border-radius: 8px;">
                             <div>
                                 <p style="margin: 0; font-size: 0.75rem; color: #6b7280;">Followers</p>
                                 <p style="margin: 0.25rem 0 0; font-size: 1.25rem; font-weight: 600; color: var(--dark-color);">
@@ -137,7 +145,7 @@ include __DIR__ . '/../../includes/header.php';
                             </div>
                         </div>
                         
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <div class="flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;"><!-- Wrap the date below the status when necessary. -->
                             <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem;
                                         background-color: <?php 
                                             echo $routine['status'] === 'active' ? '#dcfce7' : 
@@ -159,11 +167,13 @@ include __DIR__ . '/../../includes/header.php';
                            class="btn btn-sm" style="background-color: #f59e0b; color: white; flex: 1;">
                             <i class="fas fa-edit"></i> Edit
                         </a>
-                        <a href="?action=delete&id=<?php echo $routine['routine_id']; ?>" 
-                           class="btn btn-sm btn-danger" 
-                           onclick="return confirm('Are you sure you want to delete this routine? This action cannot be undone.');">
-                            <i class="fas fa-trash"></i> Delete
-                        </a>
+                        <form method="POST" style="display: flex;"
+                            onsubmit="return confirm('Are you sure you want to delete this routine? This action cannot be undone.');">
+                            <input type="hidden" name="id" value="<?= (int)$routine['routine_id'] ?>">
+                            <button type="submit" name="action" value="delete" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
                     </div>
                 </div>
             <?php endforeach; ?>

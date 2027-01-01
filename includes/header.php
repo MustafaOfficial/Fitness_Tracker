@@ -5,23 +5,25 @@ if (!defined('APP_NAME')) {
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $pageTitle ?? APP_NAME; ?></title>
-    
+
     <!--Linking CSS -->
     <link rel="stylesheet" href="<?php echo APP_URL; ?>/assets/css/style.css">
     <link rel="stylesheet" href="<?php echo APP_URL; ?>/assets/css/responsive.css">
-    
+
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- Custom page CSS -->
     <?php if (isset($customCSS)): ?>
         <link rel="stylesheet" href="<?php echo APP_URL . $customCSS; ?>">
     <?php endif; ?>
 </head>
+
 <body>
     <!-- Navigation Bar -->
     <nav class="navbar">
@@ -32,8 +34,11 @@ if (!defined('APP_NAME')) {
                     <?php echo APP_NAME; ?>
                 </a>
             </div>
-            
-            <div class="nav-menu">
+
+            <button type="button" class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-controls="site-navigation" aria-expanded="false"><!-- Keep keyboard focus before the links opened by this button. -->
+                <i class="fas fa-bars" aria-hidden="true"></i><!-- Let the button label describe both icon states. -->
+            </button><!-- Use native Space and Enter activation for mobile navigation. -->
+            <div class="nav-menu" id="site-navigation"><!-- Connect the collapsible panel to its controlling button. -->
                 <?php if (isLoggedIn()): ?>
                     <!-- Logged in navigation -->
                     <?php if (hasRole('admin')): ?>
@@ -52,10 +57,10 @@ if (!defined('APP_NAME')) {
                         <a href="<?php echo APP_URL; ?>/modules/admin/logs.php">
                             <i class="fas fa-file-alt"></i> Logs
                         </a>
-                        <a href="<?php echo APP_URL; ?>/public/routines.php">
+                        <a href="<?php echo APP_URL; ?>/modules/admin/routines.php">
                             <i class="fas fa-list"></i> Routines
                         </a>
-                        <a href="<?php echo APP_URL; ?>/public/tips.php">
+                        <a href="<?php echo APP_URL; ?>/modules/admin/tips.php">
                             <i class="fas fa-lightbulb"></i> Tips
                         </a>
                     <?php elseif (hasRole('trainer')): ?>
@@ -91,7 +96,7 @@ if (!defined('APP_NAME')) {
                             <i class="fas fa-lightbulb"></i> Tips
                         </a>
                     <?php endif; ?>
-                    
+
                     <?php
                     $roleClass = '';
                     if (hasRole('admin')) {
@@ -118,7 +123,7 @@ if (!defined('APP_NAME')) {
                             </a>
                         </div>
                     </div>
-                    
+
                 <?php else: ?>
                     <!-- Public navigation -->
                     <a href="<?php echo APP_URL; ?>">
@@ -141,41 +146,37 @@ if (!defined('APP_NAME')) {
                     </a>
                 <?php endif; ?>
             </div>
-            
-            <!-- Mobile menu toggle -->
-            <div class="mobile-menu-toggle">
-                <i class="fas fa-bars"></i>
-            </div>
-        </div>
+
+        </div><!-- Close the navbar container after both navigation controls. -->
     </nav>
-    
+
     <!-- Flash Messages -->
     <?php
     $flash = getFlashMessage();
     if ($flash):
     ?>
-    <div class="alert alert-<?php echo $flash['type']; ?>">
-        <div class="container">
-            <span class="alert-icon">
-                <?php if ($flash['type'] == 'success'): ?>
-                    <i class="fas fa-check-circle"></i>
-                <?php elseif ($flash['type'] == 'error'): ?>
-                    <i class="fas fa-exclamation-circle"></i>
-                <?php elseif ($flash['type'] == 'warning'): ?>
-                    <i class="fas fa-exclamation-triangle"></i>
-                <?php else: ?>
-                    <i class="fas fa-info-circle"></i>
-                <?php endif; ?>
-            </span>
-            <?php
+        <div class="alert alert-<?php echo $flash['type']; ?>">
+            <div class="container">
+                <span class="alert-icon">
+                    <?php if ($flash['type'] == 'success'): ?>
+                        <i class="fas fa-check-circle"></i>
+                    <?php elseif ($flash['type'] == 'error'): ?>
+                        <i class="fas fa-exclamation-circle"></i>
+                    <?php elseif ($flash['type'] == 'warning'): ?>
+                        <i class="fas fa-exclamation-triangle"></i>
+                    <?php else: ?>
+                        <i class="fas fa-info-circle"></i>
+                    <?php endif; ?>
+                </span>
+                <?php
                 $flashLines = preg_split('/<br\s*\/?>|\r?\n/i', (string)$flash['message']);
                 $safeFlashHtml = implode('<br>', array_map('e', $flashLines ?: []));
-            ?>
-            <span class="alert-message"><?php echo $safeFlashHtml; ?></span>
-            <span class="alert-close">&times;</span>
+                ?>
+                <span class="alert-message"><?php echo $safeFlashHtml; ?></span>
+                <span class="alert-close">&times;</span>
+            </div>
         </div>
-    </div>
     <?php endif; ?>
-    
+
     <!-- Main Content -->
     <main class="main-content">

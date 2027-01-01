@@ -31,7 +31,7 @@ SET time_zone = "+00:00";
 -- -- USE `fitness_tracker_db`; (uses currently selected database)
 
 -- ============================================================
--- PART 1: SCHEMA (Tables, Views, Triggers)
+-- PART 1: SCHEMA (Tables)
 -- ============================================================
 
 -- --------------------------------------------------------
@@ -161,43 +161,6 @@ CREATE TABLE `trainer_responses` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Triggers `trainer_responses`
---
-DROP TRIGGER IF EXISTS `trg_notify_feedback_reply`;
-DELIMITER $$
-CREATE TRIGGER `trg_notify_feedback_reply` AFTER INSERT ON `trainer_responses` FOR EACH ROW BEGIN
-    DECLARE v_user_id INT;
-    DECLARE v_routine_title VARCHAR(255);
-    
-    SELECT uf.user_id, wr.title
-    INTO v_user_id, v_routine_title
-    FROM user_feedback uf
-    INNER JOIN workout_routines wr ON uf.routine_id = wr.routine_id
-    WHERE uf.feedback_id = NEW.feedback_id;
-    
-    INSERT INTO notifications (user_id, type, title, message, related_id)
-    VALUES (
-        v_user_id,
-        'feedback_reply',
-        'Trainer Response Received',
-        CONCAT('You received a response for your feedback on "', v_routine_title, '"'),
-        NEW.feedback_id
-    );
-END
-$$
-DELIMITER ;
-
-DROP TRIGGER IF EXISTS `trg_update_feedback_status`;
-DELIMITER $$
-CREATE TRIGGER `trg_update_feedback_status` AFTER INSERT ON `trainer_responses` FOR EACH ROW BEGIN
-    UPDATE user_feedback
-    SET status = 'replied'
-    WHERE feedback_id = NEW.feedback_id;
-END
-$$
-DELIMITER ;
-
 -- --------------------------------------------------------
 -- Table structure for table `users`
 -- --------------------------------------------------------
@@ -222,29 +185,6 @@ CREATE TABLE `users` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `last_login` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Triggers `users`
---
-DROP TRIGGER IF EXISTS `trg_create_trainer_profile`;
-DELIMITER $$
-CREATE TRIGGER `trg_create_trainer_profile` AFTER INSERT ON `users` FOR EACH ROW BEGIN
-    IF NEW.role = 'trainer' THEN
-        INSERT INTO trainers (user_id) VALUES (NEW.user_id);
-    END IF;
-END
-$$
-DELIMITER ;
-
-DROP TRIGGER IF EXISTS `trg_create_trainer_profile_on_update`;
-DELIMITER $$
-CREATE TRIGGER `trg_create_trainer_profile_on_update` AFTER UPDATE ON `users` FOR EACH ROW BEGIN
-    IF NEW.role = 'trainer' AND (OLD.role != 'trainer' OR OLD.role IS NULL) THEN
-        INSERT IGNORE INTO trainers (user_id) VALUES (NEW.user_id);
-    END IF;
-END
-$$
-DELIMITER ;
 
 -- --------------------------------------------------------
 -- Table structure for table `user_feedback`
@@ -295,19 +235,6 @@ CREATE TABLE `user_routines` (
   `last_workout_date` date DEFAULT NULL,
   `total_workouts_completed` int(11) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Triggers `user_routines`
---
-DROP TRIGGER IF EXISTS `trg_update_routine_followers`;
-DELIMITER $$
-CREATE TRIGGER `trg_update_routine_followers` AFTER INSERT ON `user_routines` FOR EACH ROW BEGIN
-    UPDATE workout_routines
-    SET followers_count = followers_count + 1
-    WHERE routine_id = NEW.routine_id;
-END
-$$
-DELIMITER ;
 
 -- --------------------------------------------------------
 -- Table structure for table `water_intake_logs`
@@ -363,55 +290,6 @@ CREATE TABLE `workout_routines` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
--- Views
--- --------------------------------------------------------
-DROP VIEW IF EXISTS `view_popular_routines`;
-CREATE OR REPLACE SQL SECURITY INVOKER VIEW `view_popular_routines` AS
-  SELECT `wr`.`routine_id`, `wr`.`title`, `wr`.`difficulty_level`, `wr`.`category`,
-    `wr`.`duration_minutes`, concat(`u`.`first_name`,' ',`u`.`last_name`) AS `creator_name`,
-    `wr`.`followers_count`, `wr`.`views`,
-    count(distinct `uf`.`feedback_id`) AS `total_feedback`,
-    coalesce(avg(`uf`.`rating`),0) AS `avg_rating`
-  FROM ((`workout_routines` `wr`
-    JOIN `users` `u` ON(`wr`.`creator_id` = `u`.`user_id`))
-    LEFT JOIN `user_feedback` `uf` ON(`wr`.`routine_id` = `uf`.`routine_id`))
-  WHERE `wr`.`is_public` = 1 AND `wr`.`status` = 'active'
-  GROUP BY `wr`.`routine_id`, `wr`.`title`, `wr`.`difficulty_level`, `wr`.`category`,
-    `wr`.`duration_minutes`, `u`.`first_name`, `u`.`last_name`, `wr`.`followers_count`, `wr`.`views`;
-
-DROP VIEW IF EXISTS `view_trainer_performance`;
-CREATE OR REPLACE SQL SECURITY INVOKER VIEW `view_trainer_performance` AS
-  SELECT `t`.`trainer_id`, `u`.`user_id`, concat(`u`.`first_name`,' ',`u`.`last_name`) AS `trainer_name`,
-    `t`.`specialization`, `t`.`rating`, `t`.`total_reviews`,
-    count(distinct `wr`.`routine_id`) AS `total_routines`,
-    count(distinct `ur`.`user_id`) AS `total_followers`,
-    count(distinct `uf`.`feedback_id`) AS `total_feedback_received`,
-    count(distinct `tr`.`response_id`) AS `total_responses_given`
-  FROM (((((`trainers` `t`
-    JOIN `users` `u` ON(`t`.`user_id` = `u`.`user_id`))
-    LEFT JOIN `workout_routines` `wr` ON(`t`.`user_id` = `wr`.`creator_id`))
-    LEFT JOIN `user_routines` `ur` ON(`wr`.`routine_id` = `ur`.`routine_id`))
-    LEFT JOIN `user_feedback` `uf` ON(`t`.`trainer_id` = `uf`.`trainer_id`))
-    LEFT JOIN `trainer_responses` `tr` ON(`t`.`trainer_id` = `tr`.`trainer_id`))
-  GROUP BY `t`.`trainer_id`, `u`.`user_id`, `u`.`first_name`, `u`.`last_name`,
-    `t`.`specialization`, `t`.`rating`, `t`.`total_reviews`;
-
-DROP VIEW IF EXISTS `view_user_statistics`;
-CREATE OR REPLACE SQL SECURITY INVOKER VIEW `view_user_statistics` AS
-  SELECT `u`.`user_id`, `u`.`email`, concat(`u`.`first_name`,' ',`u`.`last_name`) AS `full_name`,
-    `u`.`role`, `u`.`created_at` AS `registration_date`,
-    count(distinct `wl`.`log_id`) AS `total_workouts`,
-    count(distinct `ml`.`meal_id`) AS `total_meals_logged`,
-    coalesce(sum(`wl`.`calories_burned`),0) AS `total_calories_burned`,
-    coalesce(avg(`wl`.`duration_minutes`),0) AS `avg_workout_duration`,
-    max(`wl`.`workout_date`) AS `last_workout_date`
-  FROM ((`users` `u`
-    LEFT JOIN `workout_logs` `wl` ON(`u`.`user_id` = `wl`.`user_id`))
-    LEFT JOIN `meal_logs` `ml` ON(`u`.`user_id` = `ml`.`user_id`))
-  WHERE `u`.`role` = 'user'
-  GROUP BY `u`.`user_id`, `u`.`email`, `u`.`first_name`, `u`.`last_name`, `u`.`role`, `u`.`created_at`;
 
 -- --------------------------------------------------------
 -- Indexes
@@ -596,7 +474,7 @@ COMMIT;
 -- ============================================================
 -- PART 2: SAMPLE DATA
 -- ============================================================
--- Password for ALL accounts below: password123
+-- Demo login buttons (admin, trainer, user): password123. Other sample accounts: password.
 -- ============================================================
 
 -- USE `fitness_tracker_db`; (uses currently selected database)
@@ -607,18 +485,18 @@ COMMIT;
 
 -- Admin Accounts
 INSERT INTO users (email, password_hash, first_name, last_name, role, status, phone, created_at) VALUES
-('admin@fitness.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin', 'User', 'admin', 'active', '+92-300-1111111', NOW()),
+('admin@fitness.com', '$2y$10$4GzDD8up.cOROrPWwRST3uIT.JQU02JT2J331Y.Bo6R74Mw.5Grji', 'Admin', 'User', 'admin', 'active', '+92-300-1111111', NOW()),
 ('admin2@fitness.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Sarah', 'Johnson', 'admin', 'active', '+92-300-2222222', NOW());
 
 -- Trainer Accounts
 INSERT INTO users (email, password_hash, first_name, last_name, role, status, date_of_birth, gender, phone, profile_picture, created_at) VALUES
-('trainer@fitness.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'John', 'Smith', 'trainer', 'active', '1985-03-15', 'male', '+92-300-3333333', NULL, NOW()),
+('trainer@fitness.com', '$2y$10$anpRhV4h9n0YNWTEuTDsaOhwJ3pwHMrVov3zY535ivatc7mlAJ1w2', 'John', 'Smith', 'trainer', 'active', '1985-03-15', 'male', '+92-300-3333333', NULL, NOW()),
 ('trainer2@fitness.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Emily', 'Davis', 'trainer', 'active', '1990-07-22', 'female', '+92-300-4444444', NULL, NOW()),
 ('trainer3@fitness.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Michael', 'Brown', 'trainer', 'active', '1988-11-30', 'male', '+92-300-5555555', NULL, NOW());
 
 -- Regular User Accounts
 INSERT IGNORE INTO users (email, password_hash, first_name, last_name, role, status, date_of_birth, gender, height, weight, phone, fitness_goal, target_weight, created_at) VALUES
-('user@fitness.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Alice', 'Wilson', 'user', 'active', '1995-05-10', 'female', 165.00, 68.00, '+92-300-6666666', 'weight_loss', 60.00, NOW()),
+('user@fitness.com', '$2y$10$la1GnhpR9gzZ0eJRLSbHhu/2BbjKqHrjkqWo32ckD/jDCsnyHtC8K', 'Alice', 'Wilson', 'user', 'active', '1995-05-10', 'female', 165.00, 68.00, '+92-300-6666666', 'weight_loss', 60.00, NOW()),
 ('user2@fitness.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Bob', 'Martinez', 'user', 'active', '1992-08-25', 'male', 178.00, 75.00, '+92-300-7777777', 'muscle_gain', 80.00, NOW()),
 ('user3@fitness.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Carol', 'Garcia', 'user', 'active', '1998-02-14', 'female', 160.00, 55.00, '+92-300-8888888', 'maintain', 55.00, NOW()),
 ('user4@fitness.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'David', 'Lee', 'user', 'active', '1993-12-05', 'male', 175.00, 82.00, '+92-300-9999999', 'endurance', 78.00, NOW()),
@@ -817,4 +695,4 @@ SET
 -- SETUP COMPLETE
 -- ============================================================
 SELECT 'Database setup complete!' AS status;
-SELECT 'Default password for all accounts: password123' AS note;
+SELECT 'Demo login accounts: password123. Other sample accounts: password.' AS note;

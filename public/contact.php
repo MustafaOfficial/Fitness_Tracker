@@ -46,7 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
     <div style="margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin-bottom: 0.5rem;">
             <i class="fas fa-envelope"></i> Contact Us
@@ -54,7 +55,8 @@ include __DIR__ . '/../includes/header.php';
         <p style="color: #6b7280;">Have questions or need assistance? Get in touch with our team.</p>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+    <!-- min(100%, 300px) prevents overflow on narrow viewports -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 2rem;">
         <div class="card">
             <div class="card-header">
                 <h2 class="card-title" style="margin: 0;"><i class="fas fa-paper-plane"></i> Send a Message</h2>

@@ -69,7 +69,8 @@ $categories = $categories ? $categories : []; // Ensure it's an array
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
     <!-- Page Header -->
     <div style="margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin-bottom: 0.5rem;">
@@ -81,8 +82,9 @@ include __DIR__ . '/../includes/header.php';
     <!-- Filters -->
     <div class="card" style="margin-bottom: 2rem;">
         <div class="card-body">
-            <form method="GET" action="" style="display: grid; grid-template-columns: 2fr 1fr auto auto; gap: 1rem; align-items: end;">
-                <div class="form-group" style="margin: 0;">
+            <!-- filter-form: wrapping flex bar so fields drop to a new row instead of clipping on small screens -->
+            <form method="GET" action="" class="filter-form">
+                <div class="form-group filter-search" style="margin: 0;">
                     <label for="search">Search</label>
                     <input type="text" id="search" name="search" 
                            value="<?php echo e($search); ?>" 
@@ -141,7 +143,8 @@ include __DIR__ . '/../includes/header.php';
             </a>
         </div>
     <?php else: ?>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <!-- min(100%, 320px) prevents cards from overflowing narrow phones -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
             <?php foreach ($tips as $tip): ?>
                 <div class="card tip-card" 
                      style="display: flex; flex-direction: column; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; <?php echo $tip['is_featured'] ? 'border: 2px solid #f59e0b;' : ''; ?>"
@@ -199,11 +202,13 @@ include __DIR__ . '/../includes/header.php';
         </div>
         
         <!-- Pagination -->
+        <!-- Allow pagination buttons to wrap cleanly on phones -->
         <?php if ($totalPages > 1): ?>
-            <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem;">
+            <!-- Scope compact paging controls to result lists while preserving desktop spacing. -->
+            <div class="result-pages" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem;">
                 <?php if ($page > 1): ?>
                     <a href="?page=<?php echo $page - 1; ?>&category=<?php echo urlencode($category); ?>&search=<?php echo urlencode($search); ?><?php echo $featured ? '&featured=1' : ''; ?>" 
-                       class="btn btn-outline">
+                        class="btn btn-outline" aria-label="Previous page"><?php /* Keep an accessible name when only the arrow fits. */ ?>
                         <i class="fas fa-chevron-left"></i> Previous
                     </a>
                 <?php endif; ?>
@@ -217,7 +222,7 @@ include __DIR__ . '/../includes/header.php';
                 
                 <?php if ($page < $totalPages): ?>
                     <a href="?page=<?php echo $page + 1; ?>&category=<?php echo urlencode($category); ?>&search=<?php echo urlencode($search); ?><?php echo $featured ? '&featured=1' : ''; ?>" 
-                       class="btn btn-outline">
+                        class="btn btn-outline" aria-label="Next page"><?php /* Name the forward action independently of the visible text. */ ?>
                         Next <i class="fas fa-chevron-right"></i>
                     </a>
                 <?php endif; ?>
@@ -230,7 +235,8 @@ include __DIR__ . '/../includes/header.php';
         <div class="card" style="margin-top: 3rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; padding: 2rem;">
             <h2 style="color: white; margin-bottom: 1rem;">Ready to Start Your Fitness Journey?</h2>
             <p style="color: rgba(255,255,255,0.9); margin-bottom: 1.5rem;">Join our community to track your progress, follow routines, and achieve your goals!</p>
-            <div style="display: flex; gap: 1rem; justify-content: center;">
+            <!-- flex-wrap-mobile: allows CTA buttons to wrap cleanly on narrow phones -->
+            <div class="flex-wrap-mobile" style="display: flex; gap: 1rem; justify-content: center;">
                 <a href="<?php echo APP_URL; ?>/public/register.php" class="btn" style="background: white; color: #667eea;">
                     <i class="fas fa-user-plus"></i> Register Now
                 </a>
@@ -246,12 +252,14 @@ include __DIR__ . '/../includes/header.php';
 <div id="tipModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
                           background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 1000; 
                           overflow-y: auto; padding: 2rem; opacity: 0; transition: opacity 0.3s ease;">
-    <div id="tipModalContent" style="max-width: 700px; margin: 2rem auto; background: white; border-radius: 16px; 
+    <!-- width: 100% with max-width keeps modal margins clean on small phones -->
+    <div id="tipModalContent" style="width: 100%; max-width: 700px; margin: 2rem auto; background: white; border-radius: 16px; 
                                       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden;
                                       transform: translateY(20px) scale(0.95); transition: transform 0.3s ease;">
         <!-- Modal Header -->
         <div style="position: relative; padding: 1.5rem 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-            <button id="tipModalClose" type="button" 
+            <!-- Name the icon so keyboard and screen reader users can identify the close action. -->
+            <button id="tipModalClose" type="button" aria-label="Close fitness tip"
                     style="position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.2); 
                            border: none; color: white; width: 36px; height: 36px; border-radius: 50%; 
                            cursor: pointer; font-size: 1.25rem; display: flex; align-items: center; 
@@ -319,6 +327,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const modalBody = document.getElementById('tipModalBody');
     const modalFeatured = document.getElementById('tipModalFeatured');
     const closeBtn = document.getElementById('tipModalClose');
+    const smallScreen = matchMedia('(max-width: 1024px)'); // Keep tip previews keyboard accessible through tablet landscape widths.
+    let opener; // Track the selected article so focus can return to it.
     
     // Open modal function
     function openModal(button) {
@@ -345,6 +355,11 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Show modal with animation
         modal.style.display = 'block';
+        if (smallScreen.matches) { // Keep the close button reachable when reopening a long article.
+            opener = button; // Remember which card initiated this dialog.
+            modal.scrollTop = 0; // Start each article at the heading.
+            closeBtn.focus({preventScroll: true}); // Expose the close action without moving the page.
+        } // Preserve desktop opening behavior.
         
         // Trigger animation
         requestAnimationFrame(() => {
@@ -397,11 +412,24 @@ document.addEventListener('DOMContentLoaded', function() {
             modal.style.display = 'none';
             document.body.style.overflow = '';
             document.body.style.paddingRight = ''; // Remove padding compensation
+            opener?.focus({preventScroll: true}); // Return mobile keyboard focus to the original article.
+            opener = null; // Avoid restoring focus after a subsequent desktop interaction.
         }, 300);
     }
     
     // Add click event to all tip cards (makes entire card clickable)
     document.querySelectorAll('.tip-card').forEach(card => {
+        const syncCard = () => { // Enable keyboard discovery only in the mobile layout.
+            if (smallScreen.matches) card.tabIndex = 0; // Include each interactive preview in phone and tablet tab order.
+            else card.removeAttribute('tabindex'); // Restore the original PC tab sequence.
+        }; // End per-card focus setup.
+        syncCard(); // Apply the current screen mode on load.
+        smallScreen.addEventListener('change', syncCard); // Update on rotation across the breakpoint.
+        card.addEventListener('keydown', event => { // Offer keyboard activation alongside touch.
+            if (!smallScreen.matches || event.target !== card || !['Enter', ' '].includes(event.key)) return; // Preserve other keys and nested controls.
+            event.preventDefault(); // Avoid scrolling when Space opens the article.
+            card.click(); // Reuse the existing modal handler.
+        }); // End card activation.
         card.addEventListener('click', function() {
             openModal(this);
         });
@@ -419,6 +447,10 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Close on Escape key
     document.addEventListener('keydown', function(e) {
+        if (smallScreen.matches && e.key === 'Tab' && modal.style.display === 'block') { // The close button is the only interactive item in this overlay.
+            e.preventDefault(); // Prevent focus moving behind the dialog.
+            closeBtn.focus(); // Keep both Tab directions inside the open article.
+        } // Leave normal page navigation untouched when closed.
         if (e.key === 'Escape' && modal.style.display === 'block') {
             closeModal();
         }

@@ -38,6 +38,7 @@ if ($isUserRole && isset($_GET['action']) && isset($_GET['routine_id'])) {
                 $query = "INSERT INTO user_routines (user_id, routine_id, is_active, started_at) 
                          VALUES (?, ?, TRUE, NOW())";
                 if ($db->execute($query, [$userId, $routineId])) {
+                    syncRoutineFollowersCount($db, $routineId);
                     logActivity($userId, 'follow_routine', "Started following routine ID: $routineId");
                     setFlashMessage('success', 'You are now following this routine!');
                 } else {
@@ -66,6 +67,7 @@ if ($isUserRole && isset($_GET['action']) && isset($_GET['routine_id'])) {
         // Then delete the record
         $query = "DELETE FROM user_routines WHERE user_id = ? AND routine_id = ?";
         if ($db->execute($query, [$userId, $routineId])) {
+            syncRoutineFollowersCount($db, $routineId);
             logActivity($userId, 'unfollow_routine', "Stopped following routine ID: $routineId");
             setFlashMessage('success', 'You have unfollowed this routine.');
         } else {
@@ -110,7 +112,8 @@ $pageTitleText = $isUserRole
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
     <!-- Page Header -->
     <div style="margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin-bottom: 0.5rem;">
@@ -122,8 +125,9 @@ include __DIR__ . '/../includes/header.php';
     <!-- Filters -->
     <div class="card" style="margin-bottom: 2rem;">
         <div class="card-body">
-            <form method="GET" action="" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 1rem; align-items: end;">
-                <div class="form-group" style="margin: 0;">
+            <!-- filter-form: wrapping flex bar so fields drop to a new row instead of clipping on small screens -->
+            <form method="GET" action="" class="filter-form">
+                <div class="form-group filter-search" style="margin: 0;">
                     <label for="search">Search</label>
                     <input type="text" id="search" name="search" 
                            value="<?php echo e($filters['search']); ?>" 
@@ -186,7 +190,9 @@ include __DIR__ . '/../includes/header.php';
             </a>
         </div>
     <?php else: ?>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <!-- min(100%, 320px) prevents cards from overflowing viewports narrower than 320px + padding -->
+        <!-- Use one mobile gutter between routine cards without affecting filters or pagination. -->
+        <div class="routine-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
             <?php foreach ($routines as $routine): ?>
                 <?php echo renderRoutineCard($routine, [
                     'isFollowing' => $isUserRole && in_array($routine['routine_id'], $followedRoutineIds),
@@ -207,7 +213,8 @@ include __DIR__ . '/../includes/header.php';
         <div class="card" style="margin-top: 3rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; padding: 2rem;">
             <h2 style="color: white; margin-bottom: 1rem;">Want to Follow Routines and Track Progress?</h2>
             <p style="color: rgba(255,255,255,0.9); margin-bottom: 1.5rem;">Register now to follow routines, log your workouts, and track your fitness journey!</p>
-            <div style="display: flex; gap: 1rem; justify-content: center;">
+            <!-- flex-wrap-mobile: allows CTA buttons to wrap cleanly on narrow phones -->
+            <div class="flex-wrap-mobile" style="display: flex; gap: 1rem; justify-content: center;">
                 <a href="<?php echo APP_URL; ?>/public/register.php" class="btn" style="background: white; color: #667eea;">
                     <i class="fas fa-user-plus"></i> Register Now
                 </a>

@@ -114,7 +114,8 @@ $avgWater = $days > 0 ? round($totalWater / $days) : 0;
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
     <!-- Page Header -->
     <div style="margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin-bottom: 0.5rem;">
@@ -123,13 +124,13 @@ include __DIR__ . '/../../includes/header.php';
         <p style="color: #6b7280;">Track your fitness journey with detailed charts and statistics</p>
     </div>
     
-    <!-- Period and Chart Type Selector -->
-    <div class="card" style="margin-bottom: 2rem;">
+    <!-- Scope the phone grid to the selector so summary cards and the chart keep their existing layout. -->
+    <div class="card progress-controls" style="margin-bottom: 2rem;">
         <div class="card-body">
             <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
                 <div>
                     <label style="display: block; margin-bottom: 0.5rem; color: #6b7280; font-size: 0.875rem;">Period:</label>
-                    <div style="display: flex; gap: 0.5rem;">
+                    <div class="progress-options" style="display: flex; gap: 0.5rem;"><!-- Keep both periods in one equal-width row. -->
                         <a href="?period=week&chart=<?php echo $chartType; ?>" 
                            class="btn <?php echo $period === 'week' ? 'btn-primary' : 'btn-outline'; ?> btn-sm">
                             Week
@@ -143,7 +144,7 @@ include __DIR__ . '/../../includes/header.php';
                 
                 <div>
                     <label style="display: block; margin-bottom: 0.5rem; color: #6b7280; font-size: 0.875rem;">Chart Type:</label>
-                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <div class="progress-options" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"><!-- Use the same phone columns for the four chart links. -->
                         <a href="?period=<?php echo $period; ?>&chart=workouts" 
                            class="btn <?php echo $chartType === 'workouts' ? 'btn-primary' : 'btn-outline'; ?> btn-sm">
                             Workouts
@@ -216,7 +217,7 @@ include __DIR__ . '/../../includes/header.php';
                 <?php echo $period === 'week' ? 'This Week' : 'This Month'; ?>
             </h3>
         </div>
-        <div class="card-body">
+        <div class="card-body progress-plot"><!-- Give Chart.js a dedicated sizing parent without changing other panels. -->
             <canvas id="progressChart" style="max-height: 400px;"></canvas>
         </div>
     </div>
@@ -228,8 +229,9 @@ include __DIR__ . '/../../includes/header.php';
 const ctx = document.getElementById('progressChart').getContext('2d');
 const dateLabels = <?php echo json_encode($dateLabels); ?>;
 
+function drawProgressChart() { // Build fresh options at the breakpoint so desktop defaults never inherit mobile settings.
 <?php if ($chartType === 'workouts'): ?>
-const chart = new Chart(ctx, {
+return createProgressPlot({ // Apply the shared phone layout without changing the series or desktop axes.
     type: 'bar',
     data: {
         labels: dateLabels,
@@ -276,7 +278,7 @@ const chart = new Chart(ctx, {
     }
 });
 <?php elseif ($chartType === 'calories'): ?>
-const chart = new Chart(ctx, {
+return createProgressPlot({ // Apply the shared phone layout without changing the series or desktop axes.
     type: 'line',
     data: {
         labels: dateLabels,
@@ -305,7 +307,7 @@ const chart = new Chart(ctx, {
     }
 });
 <?php elseif ($chartType === 'meals'): ?>
-const chart = new Chart(ctx, {
+return createProgressPlot({ // Apply the shared phone layout without changing the series or desktop axes.
     type: 'bar',
     data: {
         labels: dateLabels,
@@ -352,7 +354,7 @@ const chart = new Chart(ctx, {
     }
 });
 <?php elseif ($chartType === 'water'): ?>
-const chart = new Chart(ctx, {
+return createProgressPlot({ // Apply the shared phone layout without changing the series or desktop axes.
     type: 'bar',
     data: {
         labels: dateLabels,
@@ -386,6 +388,30 @@ const chart = new Chart(ctx, {
     }
 });
 <?php endif; ?>
+} // End the server-selected chart configuration.
+
+const phonePlot = window.matchMedia('(max-width: 768px)'); // Match the dedicated phone container height.
+function createProgressPlot(config) { // Apply the same spacing rules to every chart type.
+    if (phonePlot.matches) { // Keep desktop Chart.js settings intact.
+        config.options.maintainAspectRatio = false; // Use the panel height instead of shrinking in proportion to width.
+        config.options.plugins = { legend: { labels: { boxWidth: 12, padding: 8 } } }; // Reserve more width for the full series names.
+        config.options.scales.x = { ticks: { maxRotation: 0, maxTicksLimit: 3, autoSkipPadding: 10 } }; // Space dates apart on dual-axis plots while retaining every data point.
+        for (const axis of Object.values(config.options.scales)) { // Limit tick density on both vertical scales.
+            if (axis.beginAtZero) axis.ticks = { precision: 0, maxTicksLimit: 6 }; // Keep empty count scales free of fractional labels.
+        } // Leave date labels independent of numeric formatting.
+    } // End phone-only options.
+    return new Chart(ctx, config); // Render with the original data and tooltip values.
+} // End shared chart setup.
+
+let chart = drawProgressChart(); // Keep the instance for rotation across the phone breakpoint.
+phonePlot.addEventListener('change', () => { // Chart.js handles ordinary resizes within either layout.
+    if (!chart) return; // Ignore unsupported chart selections without touching the canvas.
+    const visible = chart.data.datasets.map((_, i) => chart.isDatasetVisible(i)); // Preserve user legend choices across rotation.
+    chart.destroy(); // Release the old resize observer and restore the original canvas dimensions.
+    chart = drawProgressChart(); // Recalculate sizing with the new layout's aspect ratio.
+    visible.forEach((show, i) => chart.setDatasetVisibility(i, show)); // Retain hidden series when returning to desktop.
+    chart.update('none'); // Avoid replaying the initial animation during rotation.
+}); // End breakpoint handling.
 </script>
 
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

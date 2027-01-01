@@ -101,12 +101,14 @@ $topTrainers = $db->select("
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="container" style="padding: 2rem 0;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+<!-- Keep .container horizontal gutter by setting only top/bottom padding -->
+<div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
+    <!-- flex-wrap-mobile: allows title and header buttons to wrap cleanly on phones -->
+    <div class="flex-wrap-mobile" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
         <h1 style="font-size: 2rem; color: var(--dark-color); margin: 0;">
             <i class="fas fa-chart-bar"></i> System Reports
         </h1>
-        <div style="display: flex; gap: 1rem;">
+        <div class="flex-wrap-mobile" style="display: flex; gap: 1rem;">
             <a href="<?php echo APP_URL; ?>/modules/admin/logs.php" class="btn btn-outline">
                 <i class="fas fa-file-alt"></i> View Logs & Feedback
             </a>
@@ -179,7 +181,8 @@ include __DIR__ . '/../../includes/header.php';
     </div>
     
     <!-- Detailed Reports -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+    <!-- min(100%, 400px) prevents report cards from overflowing narrow phones -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 2rem;">
         
         <!-- Most Active Users -->
         <div class="card">
@@ -191,7 +194,8 @@ include __DIR__ . '/../../includes/header.php';
                     <p style="text-align: center; color: #6b7280; padding: 2rem;">No data available.</p>
                 <?php else: ?>
                     <?php foreach ($mostActiveUsers as $index => $user): ?>
-                        <div style="padding: 1rem; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+                        <!-- flex-wrap-mobile: allows stats to wrap below user/trainer name on narrow phones -->
+                        <div class="flex-wrap-mobile" style="padding: 1rem; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
                             <div>
                                 <div style="font-size: 1.5rem; font-weight: 700; color: #667eea; margin-right: 1rem; display: inline-block;">
                                     #<?php echo $index + 1; ?>
@@ -261,7 +265,8 @@ include __DIR__ . '/../../includes/header.php';
                     <p style="text-align: center; color: #6b7280; padding: 2rem;">No data available.</p>
                 <?php else: ?>
                     <?php foreach ($topTrainers as $index => $trainer): ?>
-                        <div style="padding: 1rem; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+                        <!-- flex-wrap-mobile: allows stats to wrap below user/trainer name on narrow phones -->
+                        <div class="flex-wrap-mobile" style="padding: 1rem; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
                             <div>
                                 <div style="font-size: 1.5rem; font-weight: 700; color: #f59e0b; margin-right: 1rem; display: inline-block;">
                                     #<?php echo $index + 1; ?>
